@@ -266,6 +266,103 @@
         { x: 300, y: 280, duration: 7.0, group: "camGrid", label: "CCTV Override" }
       ],
       gems: [{ x: 396, y: 486, value: 600, label: "Emerald Relic" }]
+    },
+    {
+      id: 5,
+      name: "Master Heist Finale",
+      subtitle: "Outsmart guards, lasers, CCTV, and dual keycard vaults in the ultimate escape!",
+      parTime: 48,
+      timeLimit: 75,
+      playerStart: { x: 74, y: 478 },
+      exit: { x: 888, y: 46, w: 48, h: 78 },
+      walls: [
+        ...perimeterWalls(),
+        { x: 185, y: 120, w: 26, h: 416 },
+        { x: 345, y: 24, w: 26, h: 220 },
+        { x: 345, y: 340, w: 26, h: 196 },
+        { x: 525, y: 120, w: 210, h: 26 },
+        { x: 525, y: 414, w: 210, h: 26 },
+        { x: 525, y: 215, w: 26, h: 130 },
+        { x: 735, y: 120, w: 26, h: 320 },
+        { x: 761, y: 145, w: 175, h: 26 }
+      ],
+      artifacts: [
+        { x: 102, y: 196, type: "vase", name: "Dynasty Vase", value: 400 },
+        { x: 268, y: 478, type: "scroll", name: "Vault Blueprint", value: 400 },
+        { x: 445, y: 82, type: "mask", name: "Golden Pharaoh", value: 450 },
+        { x: 640, y: 280, type: "crown", name: "Monarch Crown", value: 550 },
+        { x: 640, y: 482, type: "chalice", name: "Ruby Chalice", value: 450 },
+        { x: 852, y: 235, type: "idol", name: "Diamond Idol", value: 500 },
+        { x: 816, y: 84, type: "crown", name: "Star Diadem", value: 550 }
+      ],
+      blockers: [
+        {
+          kind: "guard",
+          label: "West Corridor Guard",
+          speed: 125,
+          radius: 15,
+          waypoints: [
+            { x: 102, y: 130 },
+            { x: 102, y: 380 }
+          ]
+        },
+        {
+          kind: "guard",
+          label: "Sanctum Guard",
+          speed: 135,
+          radius: 15,
+          waypoints: [
+            { x: 445, y: 145 },
+            { x: 445, y: 450 }
+          ]
+        },
+        {
+          kind: "drone",
+          label: "Core Laser Drone",
+          speed: 145,
+          radius: 14,
+          waypoints: [
+            { x: 580, y: 205 },
+            { x: 700, y: 205 },
+            { x: 700, y: 355 },
+            { x: 580, y: 355 }
+          ]
+        },
+        {
+          kind: "guard",
+          label: "East Vault Captain",
+          speed: 130,
+          radius: 15,
+          waypoints: [
+            { x: 800, y: 345 },
+            { x: 902, y: 345 }
+          ]
+        }
+      ],
+      keycards: [
+        { x: 268, y: 82, color: "cyan", label: "Cyan Keycard" },
+        { x: 852, y: 482, color: "magenta", label: "Magenta Keycard" }
+      ],
+      gates: [
+        { x: 735, y: 440, w: 26, h: 96, color: "cyan" },
+        { x: 735, y: 24, w: 26, h: 96, color: "magenta" }
+      ],
+      lasers: [
+        { x1: 211, y1: 290, x2: 345, y2: 290, period: 3.1, activeDuration: 1.35, phaseOffset: 0, group: "finale" },
+        { x1: 371, y1: 185, x2: 525, y2: 185, period: 3.1, activeDuration: 1.35, phaseOffset: 1.5, group: "finale" },
+        { x1: 540, y1: 24, x2: 540, y2: 120, period: 3.0, activeDuration: 1.3, phaseOffset: 0.7, group: "finale" }
+      ],
+      cameras: [
+        { x: 520, y: 444, baseAngle: 0.35, sweepAngle: 0.55, sweepSpeed: 1.3, phaseOffset: 0, range: 170, fov: 0.48, group: "finale" },
+        { x: 764, y: 174, baseAngle: 0.95, sweepAngle: 0.55, sweepSpeed: 1.35, phaseOffset: 1.0, range: 180, fov: 0.48, group: "finale" }
+      ],
+      switches: [
+        { x: 268, y: 220, duration: 8.0, group: "finale", label: "Master Override" }
+      ],
+      gems: [
+        { x: 102, y: 76, value: 650, label: "Royal Diamond" },
+        { x: 640, y: 74, value: 650, label: "Star Sapphire" }
+      ]
     }
   ];
 })();
