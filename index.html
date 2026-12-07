@@ -42,6 +42,7 @@
       </div>
 
       <div class="hud-actions">
+        <button type="button" id="btn-pause" class="btn-secondary" title="Pause Game (P)">Pause</button>
         <button type="button" id="btn-mute" class="btn-secondary" title="Toggle Sound (M)">Sound: ON</button>
         <button type="button" id="btn-restart" class="btn-primary" title="Restart Level (R)">Restart</button>
       </div>
@@ -72,10 +73,26 @@
             <div class="controls-row">
               <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Move</span>
               <span><kbd>Space</kbd> / <kbd>Shift</kbd> Dash</span>
+              <span><kbd>P</kbd> Pause</span>
               <span><kbd>R</kbd> Restart</span>
               <span><kbd>M</kbd> Mute</span>
             </div>
             <button type="button" id="btn-start" class="btn-cta">Start Mission</button>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section class="overlay hidden" id="overlay-pause" aria-live="polite">
+          <div class="overlay-card">
+            <div class="overlay-kicker">HEIST PAUSED</div>
+            <h2>GAME PAUSED</h2>
+            <p class="overlay-desc">
+              Security systems are frozen. Resume when you are ready to continue your escape.
+            </p>
+            <div class="overlay-actions">
+              <button type="button" id="btn-resume" class="btn-cta">Resume</button>
+              <button type="button" id="btn-pause-restart" class="btn-secondary">Restart Level</button>
+            </div>
           </div>
         </section>
 

@@ -25,15 +25,19 @@
   const hudDashPill = document.getElementById("hud-dash-pill");
   const statusMessage = document.getElementById("status-message");
 
+  const btnPause = document.getElementById("btn-pause");
   const btnMute = document.getElementById("btn-mute");
   const btnRestart = document.getElementById("btn-restart");
   const btnStart = document.getElementById("btn-start");
+  const btnResume = document.getElementById("btn-resume");
+  const btnPauseRestart = document.getElementById("btn-pause-restart");
   const btnNextLevel = document.getElementById("btn-next-level");
   const btnPlayAgain = document.getElementById("btn-play-again");
   const btnRetryLevel = document.getElementById("btn-retry-level");
   const btnRestartFull = document.getElementById("btn-restart-full");
 
   const overlayStart = document.getElementById("overlay-start");
+  const overlayPause = document.getElementById("overlay-pause");
   const overlayLevelClear = document.getElementById("overlay-level-clear");
   const overlayWin = document.getElementById("overlay-win");
   const overlayLose = document.getElementById("overlay-lose");
@@ -88,12 +92,29 @@
 
   function hideAllOverlays() {
     overlayStart.classList.add("hidden");
+    overlayPause.classList.add("hidden");
     overlayLevelClear.classList.add("hidden");
     overlayWin.classList.add("hidden");
     overlayLose.classList.add("hidden");
   }
 
+  function togglePause() {
+    if (state.mode === "playing") {
+      state.mode = "paused";
+      state.keys.clear();
+      overlayPause.classList.remove("hidden");
+      btnPause.textContent = "Resume";
+      statusMessage.textContent = "Game Paused — Press P, Esc, or Resume to continue.";
+    } else if (state.mode === "paused") {
+      overlayPause.classList.add("hidden");
+      state.mode = "playing";
+      btnPause.textContent = "Pause";
+      statusMessage.textContent = currentLevel().subtitle;
+    }
+  }
+
   function loadLevel(index, preserveScore = false) {
+    btnPause.textContent = "Pause";
     state.levelIndex = index;
     const lvl = LEVELS[index];
     if (!preserveScore) {
@@ -532,14 +553,17 @@
 
     if ((e.code === "Space" || e.code === "ShiftLeft" || e.code === "ShiftRight") && !e.repeat) {
       triggerDash();
+    } else if ((e.code === "KeyP" || e.code === "Escape") && !e.repeat) {
+      togglePause();
     } else if (e.code === "KeyR" && !e.repeat) {
-      if (state.mode === "playing" || state.mode === "lose") {
+      if (state.mode === "playing" || state.mode === "lose" || state.mode === "paused") {
         restartCurrentLevel();
       }
     } else if (e.code === "KeyM" && !e.repeat) {
       toggleMute();
     } else if (e.code === "Enter" && !e.repeat) {
       if (state.mode === "start") startGame();
+      else if (state.mode === "paused") togglePause();
       else if (state.mode === "level_clear") startNextLevel();
       else if (state.mode === "lose") restartCurrentLevel();
       else if (state.mode === "win") startGame();
@@ -559,6 +583,18 @@
     btnMute.textContent = audio.muted ? "Sound: OFF" : "Sound: ON";
   }
 
+  btnPause.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    togglePause();
+  });
+  btnResume.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    togglePause();
+  });
+  btnPauseRestart.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    restartCurrentLevel();
+  });
   btnMute.addEventListener("click", (e) => {
     e.currentTarget.blur();
     toggleMute();
