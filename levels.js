@@ -139,6 +139,65 @@
       cameras: [],
       switches: [],
       gems: [{ x: 108, y: 280, value: 450, label: "Bonus Amethyst" }]
+    },
+    {
+      id: 3,
+      name: "Hall of Lasers",
+      subtitle: "Cross cycling laser tripwires or hack the grid override console!",
+      parTime: 34,
+      timeLimit: 55,
+      playerStart: { x: 76, y: 84 },
+      exit: { x: 888, y: 440, w: 48, h: 78 },
+      walls: [
+        ...perimeterWalls(),
+        { x: 210, y: 24, w: 26, h: 200 },
+        { x: 210, y: 340, w: 26, h: 196 },
+        { x: 430, y: 120, w: 26, h: 320 },
+        { x: 670, y: 24, w: 26, h: 200 },
+        { x: 670, y: 340, w: 26, h: 196 }
+      ],
+      artifacts: [
+        { x: 112, y: 468, type: "vase", name: "Porcelain Urn", value: 350 },
+        { x: 332, y: 82, type: "scroll", name: "Obsidian Codex", value: 350 },
+        { x: 332, y: 478, type: "chalice", name: "Sun Chalice", value: 400 },
+        { x: 562, y: 82, type: "mask", name: "Gold Mask", value: 450 },
+        { x: 816, y: 88, type: "crown", name: "Imperial Crown", value: 500 }
+      ],
+      blockers: [
+        {
+          kind: "guard",
+          label: "West Laser Guard",
+          speed: 120,
+          radius: 15,
+          waypoints: [
+            { x: 112, y: 215 },
+            { x: 112, y: 365 }
+          ]
+        },
+        {
+          kind: "drone",
+          label: "East Hall Drone",
+          speed: 145,
+          radius: 14,
+          waypoints: [
+            { x: 562, y: 170 },
+            { x: 562, y: 430 }
+          ]
+        }
+      ],
+      keycards: [],
+      gates: [],
+      lasers: [
+        { x1: 236, y1: 165, x2: 430, y2: 165, period: 3.2, activeDuration: 1.4, phaseOffset: 0, group: "gridA" },
+        { x1: 236, y1: 395, x2: 430, y2: 395, period: 3.2, activeDuration: 1.4, phaseOffset: 1.6, group: "gridA" },
+        { x1: 456, y1: 280, x2: 670, y2: 280, period: 3.0, activeDuration: 1.35, phaseOffset: 0.7, group: "gridA" },
+        { x1: 696, y1: 185, x2: 936, y2: 185, period: 3.2, activeDuration: 1.45, phaseOffset: 0.2, group: "gridA" }
+      ],
+      cameras: [],
+      switches: [
+        { x: 332, y: 280, duration: 7.5, group: "gridA", label: "Laser Override" }
+      ],
+      gems: [{ x: 562, y: 478, value: 550, label: "Sapphire Gem" }]
     }
   ];
 })();

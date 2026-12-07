@@ -42,6 +42,7 @@
   const overlayWin = document.getElementById("overlay-win");
   const overlayLose = document.getElementById("overlay-lose");
 
+  const levelClearTitle = document.getElementById("level-clear-title");
   const levelClearSummary = document.getElementById("level-clear-summary");
   const levelClearStats = document.getElementById("level-clear-stats");
   const winSummary = document.getElementById("win-summary");
@@ -440,16 +441,18 @@
       return;
     }
 
-    // Level 1 -> Level 2 transition
+    // Transition to next level
+    const nextLvl = LEVELS[state.levelIndex + 1];
     state.mode = "level_clear";
-    levelClearSummary.textContent =
-      "Training Wing cleared! Next up: Grand Vault with moving blockers and a 45-second security countdown.";
+    levelClearTitle.textContent = `LEVEL ${lvl.id} COMPLETE`;
+    levelClearSummary.textContent = `${lvl.name} cleared! Next up: Level ${nextLvl.id} — ${nextLvl.name}. ${nextLvl.subtitle}`;
+    btnNextLevel.textContent = `Enter Level ${nextLvl.id}`;
     levelClearStats.innerHTML = `
       <div class="result-stat-box"><span class="label">ARTIFACTS</span><span class="val">${state.artifacts.length} / ${state.artifacts.length}</span></div>
       <div class="result-stat-box"><span class="label">SCORE</span><span class="val">${state.score}</span></div>
       <div class="result-stat-box"><span class="label">TIME TAKEN</span><span class="val">${state.elapsedTime.toFixed(1)}s</span></div>
     `;
-    statusMessage.textContent = "Level 1 Complete! Click Enter Level 2 to continue.";
+    statusMessage.textContent = `Level ${lvl.id} Complete! Click Enter Level ${nextLvl.id} to continue.`;
     overlayLevelClear.classList.remove("hidden");
   }
 
