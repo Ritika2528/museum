@@ -269,6 +269,51 @@
     }
   }
 
+  function drawSwitches(ctx, switches, nowSec) {
+    for (const sw of switches) {
+      ctx.save();
+      ctx.translate(sw.x, sw.y);
+
+      const isActive = sw.activeTimer > 0;
+      const pulse = 0.75 + Math.sin(nowSec * 4) * 0.25;
+
+      // Console pad
+      ctx.fillStyle = isActive ? "rgba(52, 211, 153, 0.2)" : "rgba(56, 189, 248, 0.2)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Active override progress ring
+      if (isActive && sw.duration > 0) {
+        const pct = Math.max(0, sw.activeTimer / sw.duration);
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = `rgba(56, 189, 248, ${pulse})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Terminal screen icon
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-9, -8, 18, 16);
+      ctx.strokeStyle = isActive ? "#34d399" : "#38bdf8";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(-9, -8, 18, 16);
+
+      ctx.fillStyle = isActive ? "#6ee7b7" : "#7dd3fc";
+      ctx.fillRect(-6, -4, 12, 4);
+      ctx.fillRect(-6, 2, 7, 2);
+
+      ctx.restore();
+    }
+  }
+
   function drawWalls(ctx, walls) {
     for (const w of walls) {
       ctx.fillStyle = "#26324a";
@@ -623,6 +668,7 @@
       drawCameras(ctx, state.cameras, lvl.walls);
       drawLasers(ctx, state.lasers, nowSec);
       drawGates(ctx, state.gates, nowSec);
+      drawSwitches(ctx, state.switches, nowSec);
       drawWalls(ctx, lvl.walls);
 
       drawKeycards(ctx, state.keycards, nowSec);

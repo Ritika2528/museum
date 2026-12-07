@@ -84,6 +84,7 @@
     gates: [],
     lasers: [],
     cameras: [],
+    switches: [],
     blockers: [],
     particles: [],
     popups: [],
@@ -175,6 +176,13 @@
       alertLevel: 0,
       disabledTimer: 0,
       beepCooldown: 0
+    }));
+
+    state.switches = (lvl.switches || []).map((s, idx) => ({
+      ...s,
+      id: idx,
+      activeTimer: 0,
+      rearmDelay: 0
     }));
 
     state.blockers = lvl.blockers.map((b) => {
@@ -566,6 +574,35 @@
         statusMessage.textContent = "Exit Unlocked! Sprint to the glowing green EXIT door!";
         audio.unlock();
         spawnParticles(lvl.exit.x + lvl.exit.w / 2, lvl.exit.y + lvl.exit.h / 2, "#34d399", 24);
+      }
+    }
+
+    // Security override switches (temporarily disable linked lasers & cameras)
+    for (const sw of state.switches) {
+      if (sw.activeTimer > 0) sw.activeTimer = Math.max(0, sw.activeTimer - dt);
+      if (sw.rearmDelay > 0) sw.rearmDelay = Math.max(0, sw.rearmDelay - dt);
+
+      const dist = Math.hypot(state.player.x - sw.x, state.player.y - sw.y);
+      if (dist <= PLAYER_RADIUS + 16 && sw.activeTimer <= 0.2 && sw.rearmDelay <= 0) {
+        const dur = sw.duration || 6.5;
+        sw.activeTimer = dur;
+        sw.rearmDelay = 1.0;
+        state.score += 100;
+        audio.switchHack();
+        spawnParticles(sw.x, sw.y, "#34d399", 14);
+        spawnPopup(sw.x, sw.y - 14, `${sw.label || "OVERRIDE"} (${dur}s)`, "#6ee7b7");
+
+        const targetGroup = sw.group || "all";
+        for (const l of state.lasers) {
+          if (targetGroup === "all" || l.group === targetGroup) {
+            l.disabledTimer = Math.max(l.disabledTimer || 0, dur);
+          }
+        }
+        for (const c of state.cameras) {
+          if (targetGroup === "all" || c.group === targetGroup) {
+            c.disabledTimer = Math.max(c.disabledTimer || 0, dur);
+          }
+        }
       }
     }
 
