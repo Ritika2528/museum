@@ -315,6 +315,15 @@
   }
 
   function drawWalls(ctx, walls) {
+    // Wall drop shadows for depth
+    ctx.save();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+    for (const w of walls) {
+      ctx.fillRect(w.x + 4, w.y + 5, w.w, w.h);
+    }
+    ctx.restore();
+
+    for (const w of walls) {
     for (const w of walls) {
       ctx.fillStyle = "#26324a";
       ctx.fillRect(w.x, w.y, w.w, w.h);
@@ -674,6 +683,56 @@
     }
   }
 
+  function drawVignetteAndKeyBadges(ctx, lvl, state, nowSec) {
+    // Subtle museum spotlight vignette
+    const grad = ctx.createRadialGradient(
+      CANVAS_W / 2,
+      CANVAS_H / 2,
+      CANVAS_H * 0.35,
+      CANVAS_W / 2,
+      CANVAS_H / 2,
+      CANVAS_W * 0.65
+    );
+    grad.addColorStop(0, "rgba(0, 0, 0, 0)");
+    grad.addColorStop(1, "rgba(4, 6, 12, 0.42)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+    // Urgent crimson pulse border when timer <= 10s
+    if (lvl.timeLimit !== null && state.timeRemaining !== null && state.timeRemaining <= 10 && state.mode === "playing") {
+      const alarmAlpha = 0.12 + Math.abs(Math.sin(nowSec * 6)) * 0.16;
+      ctx.strokeStyle = `rgba(248, 113, 113, ${alarmAlpha})`;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(WALL_THICKNESS, WALL_THICKNESS, CANVAS_W - WALL_THICKNESS * 2, CANVAS_H - WALL_THICKNESS * 2);
+    }
+
+    // Keycard inventory badges
+    if (state.keycards.length > 0) {
+      let bx = 36;
+      const by = 36;
+      for (const kc of state.keycards) {
+        const palette = KEYCARD_COLORS[kc.color] || KEYCARD_COLORS.cyan;
+        ctx.save();
+        ctx.fillStyle = kc.collected ? palette.bg : "rgba(15, 23, 42, 0.72)";
+        ctx.strokeStyle = kc.collected ? palette.fill : "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(bx, by, 72, 22);
+        ctx.strokeRect(bx, by, 72, 22);
+
+        ctx.fillStyle = kc.collected ? palette.stroke : "#64748b";
+        ctx.font = "700 10px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          kc.collected ? `${kc.color.toUpperCase()} ✓` : `${kc.color.toUpperCase()} KEY`,
+          bx + 36,
+          by + 14
+        );
+        ctx.restore();
+        bx += 80;
+      }
+    }
+  }
+
   function drawBanner(ctx, state) {
     if (state.bannerTimer <= 0 || !state.bannerText) return;
     const alpha = Math.min(1, state.bannerTimer * 1.4);
@@ -722,6 +781,7 @@
 
       drawPlayer(ctx, state.player, playerRadius);
       drawParticlesAndPopups(ctx, state);
+      drawVignetteAndKeyBadges(ctx, lvl, state, nowSec);
       drawBanner(ctx, state);
     }
   };
