@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Museum Escape — Adventure G0146</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar" aria-label="Game HUD">
+      <div class="hud-brand">
+        <span class="brand-badge">G0146</span>
+        <h1>MUSEUM ESCAPE</h1>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-label">LEVEL</span>
+          <span class="stat-value" id="hud-level">1 / 2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">ARTIFACTS</span>
+          <span class="stat-value" id="hud-artifacts">0 / 4</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="stat-pill stat-timer" id="hud-timer-pill">
+          <span class="stat-label">SECURITY</span>
+          <span class="stat-value" id="hud-timer">NO LIMIT</span>
+        </div>
+        <div class="stat-pill stat-exit" id="hud-exit-pill">
+          <span class="stat-label">EXIT</span>
+          <span class="stat-value" id="hud-exit">LOCKED</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" id="btn-mute" class="btn-secondary" title="Toggle Sound (M)">Sound: ON</button>
+        <button type="button" id="btn-restart" class="btn-primary" title="Restart Level (R)">Restart</button>
+      </div>
+    </header>
+
+    <main class="stage-container">
+      <div class="canvas-frame">
+        <canvas id="game-canvas" width="960" height="560" aria-label="Museum Escape Game Canvas"></canvas>
+
+        <!-- Start / Title Overlay -->
+        <section class="overlay" id="overlay-start" aria-live="polite">
+          <div class="overlay-card">
+            <div class="overlay-kicker">ADVENTURE · MEDIUM · G0146 CORE</div>
+            <h2>MUSEUM ESCAPE</h2>
+            <p class="overlay-desc">
+              Recover all stolen artifacts from the museum wings and reach the exit before security returns.
+            </p>
+            <div class="briefing-grid">
+              <div class="brief-item">
+                <strong>Level 1 · Training Wing</strong>
+                <span>Learn the escape loop with no time pressure.</span>
+              </div>
+              <div class="brief-item">
+                <strong>Level 2 · Grand Vault</strong>
+                <span>Evade moving security blockers under tighter timing.</span>
+              </div>
+            </div>
+            <div class="controls-row">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Move</span>
+              <span><kbd>R</kbd> Restart</span>
+              <span><kbd>M</kbd> Mute</span>
+            </div>
+            <button type="button" id="btn-start" class="btn-cta">Start Mission</button>
+          </div>
+        </section>
+
+        <!-- Level Transition Overlay -->
+        <section class="overlay hidden" id="overlay-level-clear" aria-live="polite">
+          <div class="overlay-card">
+            <div class="overlay-kicker success">WING SECURED</div>
+            <h2>LEVEL 1 COMPLETE</h2>
+            <p class="overlay-desc" id="level-clear-summary">
+              All training artifacts recovered! Security shifts are tightening in the Grand Vault.
+            </p>
+            <div class="result-stats" id="level-clear-stats"></div>
+            <button type="button" id="btn-next-level" class="btn-cta">Enter Level 2</button>
+          </div>
+        </section>
+
+        <!-- Win Overlay -->
+        <section class="overlay hidden" id="overlay-win" aria-live="polite">
+          <div class="overlay-card">
+            <div class="overlay-kicker success">MISSION ACCOMPLISHED</div>
+            <h2>ESCAPED WITH THE ARTIFACTS!</h2>
+            <p class="overlay-desc" id="win-summary">
+              You recovered every stolen artifact and slipped out before security locked down the museum.
+            </p>
+            <div class="result-stats" id="win-stats"></div>
+            <div class="overlay-actions">
+              <button type="button" id="btn-play-again" class="btn-cta">Play Again</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lose Overlay -->
+        <section class="overlay hidden" id="overlay-lose" aria-live="polite">
+          <div class="overlay-card">
+            <div class="overlay-kicker danger">ALARM TRIGGERED</div>
+            <h2 id="lose-title">CAUGHT BY SECURITY!</h2>
+            <p class="overlay-desc" id="lose-reason">
+              A moving security blocker intercepted you before you could escape.
+            </p>
+            <div class="result-stats" id="lose-stats"></div>
+            <div class="overlay-actions">
+              <button type="button" id="btn-retry-level" class="btn-cta">Retry Level</button>
+              <button type="button" id="btn-restart-full" class="btn-secondary">Restart Game</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="status-footer">
+      <span id="status-message">Ready — Recover all stolen artifacts to unlock the exit door.</span>
+      <span class="footer-hint">Controls: WASD / Arrow Keys to move · R to restart</span>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
