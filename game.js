@@ -82,6 +82,7 @@
     artifacts: [],
     keycards: [],
     gates: [],
+    lasers: [],
     blockers: [],
     particles: [],
     popups: [],
@@ -158,6 +159,12 @@
       ...g,
       id: idx,
       open: false
+    }));
+
+    state.lasers = (lvl.lasers || []).map((l, idx) => ({
+      ...l,
+      id: idx,
+      mode: "off"
     }));
 
     state.blockers = lvl.blockers.map((b) => {
@@ -289,6 +296,15 @@
     const dx = cx - closestX;
     const dy = cy - closestY;
     return dx * dx + dy * dy <= radius * radius;
+  }
+
+  function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+    const vx = x2 - x1;
+    const vy = y2 - y1;
+    const lenSq = vx * vx + vy * vy;
+    if (lenSq < 0.0001) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / lenSq));
+    return Math.hypot(px - (x1 + t * vx), py - (y1 + t * vy));
   }
 
   function spawnParticles(x, y, color, count = 14) {
@@ -505,6 +521,34 @@
         statusMessage.textContent = "Exit Unlocked! Sprint to the glowing green EXIT door!";
         audio.unlock();
         spawnParticles(lvl.exit.x + lvl.exit.w / 2, lvl.exit.y + lvl.exit.h / 2, "#34d399", 24);
+      }
+    }
+
+    // Update cycling laser beams and check collisions
+    for (const l of state.lasers) {
+      if (l.disabledTimer && l.disabledTimer > 0) {
+        l.disabledTimer = Math.max(0, l.disabledTimer - dt);
+        l.mode = "off";
+        continue;
+      }
+      const period = l.period || 3.4;
+      const activeDur = l.activeDuration || 1.5;
+      const phase = ((state.elapsedTime + (l.phaseOffset || 0)) % period + period) % period;
+      if (phase < activeDur) {
+        l.mode = "active";
+        const dist = pointToSegmentDist(state.player.x, state.player.y, l.x1, l.y1, l.x2, l.y2);
+        if (dist <= PLAYER_RADIUS - 1) {
+          updateHUD();
+          triggerLose(
+            "LASER TRIPWIRE TRIGGERED!",
+            "You crossed an active laser security beam. Time your dash or disable the grid!"
+          );
+          return;
+        }
+      } else if (phase >= period - 0.65) {
+        l.mode = "warning";
+      } else {
+        l.mode = "off";
       }
     }
 

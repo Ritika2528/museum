@@ -132,6 +132,53 @@
     }
   }
 
+  function drawLasers(ctx, lasers, nowSec) {
+    for (const l of lasers) {
+      // Emitter sockets at both endpoints
+      ctx.save();
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      for (const pt of [
+        { x: l.x1, y: l.y1 },
+        { x: l.x2, y: l.y2 }
+      ]) {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      if (l.mode === "warning") {
+        const blink = Math.sin(nowSec * 28) > 0 ? 0.75 : 0.25;
+        ctx.strokeStyle = `rgba(251, 191, 36, ${blink})`;
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(l.x1, l.y1);
+        ctx.lineTo(l.x2, l.y2);
+        ctx.stroke();
+      } else if (l.mode === "active") {
+        ctx.shadowColor = "#f43f5e";
+        ctx.shadowBlur = 12;
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.5)";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(l.x1, l.y1);
+        ctx.lineTo(l.x2, l.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ffe4e6";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(l.x1, l.y1);
+        ctx.lineTo(l.x2, l.y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
   function drawWalls(ctx, walls) {
     for (const w of walls) {
       ctx.fillStyle = "#26324a";
@@ -483,6 +530,7 @@
       const nowSec = nowMs / 1000;
       drawFloor(ctx, lvl, state, nowSec);
       drawExit(ctx, lvl.exit, state.exitUnlocked, nowSec);
+      drawLasers(ctx, state.lasers, nowSec);
       drawGates(ctx, state.gates, nowSec);
       drawWalls(ctx, lvl.walls);
 
