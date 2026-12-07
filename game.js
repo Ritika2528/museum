@@ -64,6 +64,8 @@
     elapsedTime: 0,
     timeRemaining: null,
     exitUnlocked: false,
+    comboCount: 0,
+    comboTimer: 0,
     bannerText: "",
     bannerTimer: 0,
     player: {
@@ -80,6 +82,7 @@
       dashDirY: 0
     },
     artifacts: [],
+    gems: [],
     keycards: [],
     gates: [],
     lasers: [],
@@ -129,6 +132,8 @@
     state.elapsedTime = 0;
     state.timeRemaining = lvl.timeLimit;
     state.exitUnlocked = false;
+    state.comboCount = 0;
+    state.comboTimer = 0;
     state.bannerText = `LEVEL ${lvl.id}: ${lvl.name.toUpperCase()}`;
     state.bannerTimer = 2.6;
 
@@ -149,6 +154,12 @@
       id: idx,
       collected: false,
       bobOffset: idx * 1.1
+    }));
+
+    state.gems = (lvl.gems || []).map((g, idx) => ({
+      ...g,
+      id: idx,
+      collected: false
     }));
 
     state.keycards = (lvl.keycards || []).map((k, idx) => ({
@@ -468,6 +479,10 @@
     if (state.bannerTimer > 0) {
       state.bannerTimer = Math.max(0, state.bannerTimer - dt);
     }
+    if (state.comboTimer > 0) {
+      state.comboTimer = Math.max(0, state.comboTimer - dt);
+      if (state.comboTimer === 0) state.comboCount = 0;
+    }
 
     // Countdown timer for timed levels
     if (lvl.timeLimit !== null) {
@@ -550,7 +565,7 @@
       }
     }
 
-    // Artifact pickup collision
+    // Artifact pickup collision (with rapid-recovery combo streak bonus)
     let newlyCollected = false;
     for (const art of state.artifacts) {
       if (art.collected) continue;
@@ -558,10 +573,29 @@
       if (dist <= PLAYER_RADIUS + ARTIFACT_RADIUS) {
         art.collected = true;
         newlyCollected = true;
-        state.score += art.value;
+        state.comboCount = state.comboTimer > 0 ? Math.min(5, state.comboCount + 1) : 1;
+        state.comboTimer = 4.5;
+        const streakBonus = state.comboCount > 1 ? (state.comboCount - 1) * 50 : 0;
+        const totalGain = art.value + streakBonus;
+        state.score += totalGain;
         audio.pickup();
         spawnParticles(art.x, art.y, "#ffd978", 16);
-        spawnPopup(art.x, art.y - 12, `+${art.value} ${art.name}`, "#ffd978");
+        const comboTag = state.comboCount > 1 ? ` (x${state.comboCount})` : "";
+        spawnPopup(art.x, art.y - 12, `+${totalGain} ${art.name}${comboTag}`, "#ffd978");
+      }
+    }
+
+    // Optional bonus gem pickup
+    for (const gem of state.gems) {
+      if (gem.collected) continue;
+      const dist = Math.hypot(state.player.x - gem.x, state.player.y - gem.y);
+      if (dist <= PLAYER_RADIUS + 15) {
+        gem.collected = true;
+        const val = gem.value || 500;
+        state.score += val;
+        audio.gem();
+        spawnParticles(gem.x, gem.y, "#c084fc", 20);
+        spawnPopup(gem.x, gem.y - 12, `+${val} ${gem.label || "BONUS GEM"}`, "#e9d5ff");
       }
     }
 

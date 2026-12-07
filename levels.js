@@ -138,7 +138,7 @@
       lasers: [],
       cameras: [],
       switches: [],
-      gems: []
+      gems: [{ x: 108, y: 280, value: 450, label: "Bonus Amethyst" }]
     }
   ];
 })();

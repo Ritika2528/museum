@@ -372,6 +372,42 @@
     }
   }
 
+  function drawGems(ctx, gems, nowSec) {
+    for (const gem of gems) {
+      if (gem.collected) continue;
+      const bob = Math.sin(nowSec * 4.5 + gem.x * 0.04) * 2.5;
+      const pulse = 0.65 + Math.sin(nowSec * 6) * 0.25;
+
+      ctx.save();
+      ctx.translate(gem.x, gem.y + bob);
+      ctx.shadowColor = "#c084fc";
+      ctx.shadowBlur = 12 * pulse;
+
+      ctx.fillStyle = "#a855f7";
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(9, -2);
+      ctx.lineTo(0, 10);
+      ctx.lineTo(-9, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#f3e8ff";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = "#e9d5ff";
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(4, -2);
+      ctx.lineTo(0, 3);
+      ctx.lineTo(-4, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function drawArtifactSprite(ctx, art, nowSec) {
     const bob = Math.sin(nowSec * 3.5 + art.bobOffset) * 2.5;
     const x = art.x;
@@ -672,6 +708,7 @@
       drawWalls(ctx, lvl.walls);
 
       drawKeycards(ctx, state.keycards, nowSec);
+      drawGems(ctx, state.gems, nowSec);
 
       for (const art of state.artifacts) {
         if (!art.collected) {
