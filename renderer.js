@@ -324,7 +324,6 @@
     ctx.restore();
 
     for (const w of walls) {
-    for (const w of walls) {
       ctx.fillStyle = "#26324a";
       ctx.fillRect(w.x, w.y, w.w, w.h);
 
