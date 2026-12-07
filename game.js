@@ -25,6 +25,8 @@
   const hudDashPill = document.getElementById("hud-dash-pill");
   const statusMessage = document.getElementById("status-message");
 
+  const btnLevels = document.getElementById("btn-levels");
+  const btnCloseLevels = document.getElementById("btn-close-levels");
   const btnPause = document.getElementById("btn-pause");
   const btnMute = document.getElementById("btn-mute");
   const btnRestart = document.getElementById("btn-restart");
@@ -37,6 +39,8 @@
   const btnRestartFull = document.getElementById("btn-restart-full");
 
   const overlayStart = document.getElementById("overlay-start");
+  const overlayLevels = document.getElementById("overlay-levels");
+  const levelSelectGrid = document.getElementById("level-select-grid");
   const overlayPause = document.getElementById("overlay-pause");
   const overlayLevelClear = document.getElementById("overlay-level-clear");
   const overlayWin = document.getElementById("overlay-win");
@@ -99,8 +103,96 @@
     return LEVELS[state.levelIndex];
   }
 
+  const STORAGE_KEY = "museum_escape_progress_v1";
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveLevelProgress(levelId, stars, score) {
+    try {
+      const data = loadProgress();
+      const prev = data[levelId] || { stars: 0, bestScore: 0 };
+      data[levelId] = {
+        stars: Math.max(prev.stars || 0, stars),
+        bestScore: Math.max(prev.bestScore || 0, score)
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  }
+
+  function computeLevelStars(lvl) {
+    const underPar = !lvl.parTime || state.elapsedTime <= lvl.parTime;
+    const allGems = state.gems.length === 0 || state.gems.every((g) => g.collected);
+    if (underPar && allGems) return 3;
+    if (underPar || allGems) return 2;
+    return 1;
+  }
+
+  function formatStars(count) {
+    return `${"★".repeat(count)}${"☆".repeat(3 - count)}`;
+  }
+
+  function openLevelSelect() {
+    if (overlayLevels.classList.contains("hidden")) {
+      state.returnModeBeforeLevels = state.mode;
+    }
+    if (state.mode === "playing") {
+      state.mode = "paused";
+    }
+    state.keys.clear();
+    const progress = loadProgress();
+    levelSelectGrid.innerHTML = "";
+
+    LEVELS.forEach((lvl, idx) => {
+      const rec = progress[lvl.id] || { stars: 0, bestScore: 0 };
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `level-card${idx === state.levelIndex ? " active-wing" : ""}`;
+      const limitLabel = lvl.timeLimit === null ? "No Time Limit" : `${lvl.timeLimit}s Limit`;
+      btn.innerHTML = `
+        <div class="level-card-top">
+          <span>LEVEL ${lvl.id}</span>
+          <span class="level-card-stars">${formatStars(rec.stars)}</span>
+        </div>
+        <div class="level-card-title">${lvl.name}</div>
+        <div class="level-card-meta">${lvl.artifacts.length} Artifacts · ${limitLabel}</div>
+        <div class="level-card-meta">Best: ${rec.bestScore || 0}</div>
+      `;
+      btn.addEventListener("click", (e) => {
+        e.currentTarget.blur();
+        hideAllOverlays();
+        loadLevel(idx, false);
+        state.mode = "playing";
+      });
+      levelSelectGrid.appendChild(btn);
+    });
+
+    hideAllOverlays();
+    overlayLevels.classList.remove("hidden");
+  }
+
+  function closeLevelSelect() {
+    overlayLevels.classList.add("hidden");
+    const prev = state.returnModeBeforeLevels || "playing";
+    state.mode = prev;
+    if (prev === "start") overlayStart.classList.remove("hidden");
+    else if (prev === "paused") overlayPause.classList.remove("hidden");
+    else if (prev === "level_clear") overlayLevelClear.classList.remove("hidden");
+    else if (prev === "win") overlayWin.classList.remove("hidden");
+    else if (prev === "lose") overlayLose.classList.remove("hidden");
+  }
+
   function hideAllOverlays() {
     overlayStart.classList.add("hidden");
+    overlayLevels.classList.add("hidden");
     overlayPause.classList.add("hidden");
     overlayLevelClear.classList.add("hidden");
     overlayWin.classList.add("hidden");
@@ -424,6 +516,9 @@
     const timeBonus =
       lvl.timeLimit !== null ? Math.round(Math.max(0, state.timeRemaining) * 25) : 0;
     state.score += timeBonus;
+    const stars = computeLevelStars(lvl);
+    const levelEarnedScore = state.score - state.levelStartScore;
+    saveLevelProgress(lvl.id, stars, levelEarnedScore);
     updateHUD();
 
     if (state.levelIndex === LEVELS.length - 1) {
@@ -432,6 +527,7 @@
         lvl.timeLimit !== null ? ` with ${state.timeRemaining.toFixed(1)}s to spare` : "";
       winSummary.textContent = `You recovered all stolen artifacts and escaped the Grand Vault${remainingText}!`;
       winStats.innerHTML = `
+        <div class="result-stat-box"><span class="label">RATING</span><span class="val">${formatStars(stars)}</span></div>
         <div class="result-stat-box"><span class="label">FINAL SCORE</span><span class="val">${state.score}</span></div>
         <div class="result-stat-box"><span class="label">TIME BONUS</span><span class="val">+${timeBonus}</span></div>
         <div class="result-stat-box"><span class="label">LEVELS CLEARED</span><span class="val">${LEVELS.length} / ${LEVELS.length}</span></div>
@@ -448,6 +544,7 @@
     levelClearSummary.textContent = `${lvl.name} cleared! Next up: Level ${nextLvl.id} — ${nextLvl.name}. ${nextLvl.subtitle}`;
     btnNextLevel.textContent = `Enter Level ${nextLvl.id}`;
     levelClearStats.innerHTML = `
+      <div class="result-stat-box"><span class="label">RATING</span><span class="val">${formatStars(stars)}</span></div>
       <div class="result-stat-box"><span class="label">ARTIFACTS</span><span class="val">${state.artifacts.length} / ${state.artifacts.length}</span></div>
       <div class="result-stat-box"><span class="label">SCORE</span><span class="val">${state.score}</span></div>
       <div class="result-stat-box"><span class="label">TIME TAKEN</span><span class="val">${state.elapsedTime.toFixed(1)}s</span></div>
@@ -804,8 +901,18 @@
 
     if ((e.code === "Space" || e.code === "ShiftLeft" || e.code === "ShiftRight") && !e.repeat) {
       triggerDash();
+    } else if (e.code === "KeyL" && !e.repeat) {
+      if (overlayLevels.classList.contains("hidden")) {
+        openLevelSelect();
+      } else {
+        closeLevelSelect();
+      }
     } else if ((e.code === "KeyP" || e.code === "Escape") && !e.repeat) {
-      togglePause();
+      if (!overlayLevels.classList.contains("hidden")) {
+        closeLevelSelect();
+      } else {
+        togglePause();
+      }
     } else if (e.code === "KeyR" && !e.repeat) {
       if (state.mode === "playing" || state.mode === "lose" || state.mode === "paused") {
         restartCurrentLevel();
@@ -834,6 +941,18 @@
     btnMute.textContent = audio.muted ? "Sound: OFF" : "Sound: ON";
   }
 
+  btnLevels.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    if (overlayLevels.classList.contains("hidden")) {
+      openLevelSelect();
+    } else {
+      closeLevelSelect();
+    }
+  });
+  btnCloseLevels.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    closeLevelSelect();
+  });
   btnPause.addEventListener("click", (e) => {
     e.currentTarget.blur();
     togglePause();

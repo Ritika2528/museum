@@ -42,6 +42,7 @@
       </div>
 
       <div class="hud-actions">
+        <button type="button" id="btn-levels" class="btn-secondary" title="Select Level (L)">Levels</button>
         <button type="button" id="btn-pause" class="btn-secondary" title="Pause Game (P)">Pause</button>
         <button type="button" id="btn-mute" class="btn-secondary" title="Toggle Sound (M)">Sound: ON</button>
         <button type="button" id="btn-restart" class="btn-primary" title="Restart Level (R)">Restart</button>
@@ -78,6 +79,18 @@
               <span><kbd>M</kbd> Mute</span>
             </div>
             <button type="button" id="btn-start" class="btn-cta">Start Mission</button>
+          </div>
+        </section>
+
+        <!-- Level Select Overlay -->
+        <section class="overlay hidden" id="overlay-levels" aria-live="polite">
+          <div class="overlay-card overlay-card-wide">
+            <div class="overlay-kicker">MUSEUM DIRECTORY</div>
+            <h2>SELECT MISSION WING</h2>
+            <div class="level-grid" id="level-select-grid"></div>
+            <div class="overlay-actions">
+              <button type="button" id="btn-close-levels" class="btn-secondary">Close</button>
+            </div>
           </div>
         </section>
 

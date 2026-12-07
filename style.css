@@ -373,6 +373,63 @@ kbd {
   margin-top: 2px;
 }
 
+.overlay-card-wide {
+  max-width: 680px;
+}
+
+.level-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+
+.level-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-main);
+  text-align: left;
+}
+
+.level-card:hover {
+  border-color: var(--gold);
+  background: rgba(232, 193, 90, 0.08);
+}
+
+.level-card.active-wing {
+  border-color: var(--emerald);
+}
+
+.level-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.level-card-stars {
+  color: #fbbf24;
+  letter-spacing: 0.08em;
+}
+
+.level-card-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.level-card-meta {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
 .overlay-actions {
   display: flex;
   gap: 10px;
