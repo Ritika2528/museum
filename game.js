@@ -83,6 +83,7 @@
     keycards: [],
     gates: [],
     lasers: [],
+    cameras: [],
     blockers: [],
     particles: [],
     popups: [],
@@ -165,6 +166,15 @@
       ...l,
       id: idx,
       mode: "off"
+    }));
+
+    state.cameras = (lvl.cameras || []).map((c, idx) => ({
+      ...c,
+      id: idx,
+      angle: c.baseAngle || 0,
+      alertLevel: 0,
+      disabledTimer: 0,
+      beepCooldown: 0
     }));
 
     state.blockers = lvl.blockers.map((b) => {
@@ -305,6 +315,41 @@
     if (lenSq < 0.0001) return Math.hypot(px - x1, py - y1);
     const t = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / lenSq));
     return Math.hypot(px - (x1 + t * vx), py - (y1 + t * vy));
+  }
+
+  function segmentIntersectsRect(x1, y1, x2, y2, rect) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    let t0 = 0;
+    let t1 = 1;
+    const checks = [
+      [-dx, x1 - rect.x],
+      [dx, rect.x + rect.w - x1],
+      [-dy, y1 - rect.y],
+      [dy, rect.y + rect.h - y1]
+    ];
+    for (const [p, q] of checks) {
+      if (Math.abs(p) < 1e-8) {
+        if (q < 0) return false;
+      } else {
+        const r = q / p;
+        if (p < 0) {
+          if (r > t1) return false;
+          if (r > t0) t0 = r;
+        } else {
+          if (r < t0) return false;
+          if (r < t1) t1 = r;
+        }
+      }
+    }
+    return t0 <= t1;
+  }
+
+  function hasLineOfSight(x1, y1, x2, y2, walls) {
+    for (const w of walls) {
+      if (segmentIntersectsRect(x1, y1, x2, y2, w)) return false;
+    }
+    return true;
   }
 
   function spawnParticles(x, y, color, count = 14) {
@@ -549,6 +594,55 @@
         l.mode = "warning";
       } else {
         l.mode = "off";
+      }
+    }
+
+    // Update sweeping CCTV cameras and check detection
+    for (const cam of state.cameras) {
+      if (cam.disabledTimer > 0) {
+        cam.disabledTimer = Math.max(0, cam.disabledTimer - dt);
+        cam.alertLevel = Math.max(0, cam.alertLevel - dt * 2);
+        continue;
+      }
+
+      cam.angle =
+        (cam.baseAngle || 0) +
+        Math.sin(state.elapsedTime * (cam.sweepSpeed || 1.2) + (cam.phaseOffset || 0)) *
+          (cam.sweepAngle || 0.7);
+      if (cam.beepCooldown > 0) cam.beepCooldown = Math.max(0, cam.beepCooldown - dt);
+
+      const dx = state.player.x - cam.x;
+      const dy = state.player.y - cam.y;
+      const dist = Math.hypot(dx, dy);
+      const range = cam.range || 175;
+      const halfFov = (cam.fov || 0.55) / 2;
+
+      let spotted = false;
+      if (dist <= range) {
+        let diff = Math.atan2(dy, dx) - cam.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        if (Math.abs(diff) <= halfFov && hasLineOfSight(cam.x, cam.y, state.player.x, state.player.y, lvl.walls)) {
+          spotted = true;
+        }
+      }
+
+      if (spotted) {
+        cam.alertLevel = Math.min(1, cam.alertLevel + dt * 1.6);
+        if (cam.beepCooldown <= 0) {
+          audio.cameraWarn();
+          cam.beepCooldown = 0.22;
+        }
+        if (cam.alertLevel >= 1) {
+          updateHUD();
+          triggerLose(
+            "SPOTTED BY CCTV!",
+            "A security camera locked onto you. Hide behind walls or dash out of its cone!"
+          );
+          return;
+        }
+      } else {
+        cam.alertLevel = Math.max(0, cam.alertLevel - dt * 1.1);
       }
     }
 

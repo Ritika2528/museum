@@ -179,6 +179,96 @@
     }
   }
 
+  function raySegmentRectDist(ox, oy, dx, dy, maxDist, rect) {
+    let tMin = maxDist;
+    const invX = Math.abs(dx) > 1e-6 ? 1 / dx : 1e9;
+    const invY = Math.abs(dy) > 1e-6 ? 1 / dy : 1e9;
+    const tx1 = (rect.x - ox) * invX;
+    const tx2 = (rect.x + rect.w - ox) * invX;
+    const ty1 = (rect.y - oy) * invY;
+    const ty2 = (rect.y + rect.h - oy) * invY;
+
+    const tEnter = Math.max(Math.min(tx1, tx2), Math.min(ty1, ty2));
+    const tExit = Math.min(Math.max(tx1, tx2), Math.max(ty1, ty2));
+    if (tExit >= Math.max(0, tEnter) && tEnter >= 0 && tEnter < tMin) {
+      tMin = tEnter;
+    }
+    return tMin;
+  }
+
+  function drawCameras(ctx, cameras, walls) {
+    for (const c of cameras) {
+      if (c.disabledTimer > 0) {
+        // Offline camera housing
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+
+      const halfFov = (c.fov || 0.55) / 2;
+      const range = c.range || 175;
+      const steps = 22;
+
+      ctx.save();
+      const alertRatio = Math.min(1, c.alertLevel || 0);
+      const r = 248;
+      const g = Math.round(191 - alertRatio * 120);
+      const b = Math.round(36 + alertRatio * 77);
+      const fillAlpha = 0.16 + alertRatio * 0.24;
+
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      for (let i = 0; i <= steps; i++) {
+        const ang = c.angle - halfFov + (i / steps) * (halfFov * 2);
+        const dx = Math.cos(ang);
+        const dy = Math.sin(ang);
+        let hitDist = range;
+        for (const w of walls) {
+          const d = raySegmentRectDist(c.x, c.y, dx, dy, hitDist, w);
+          if (d < hitDist) hitDist = d;
+        }
+        ctx.lineTo(c.x + dx * hitDist, c.y + dy * hitDist);
+      }
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${fillAlpha})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.45)`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Camera housing
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.angle);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(-7, -6, 15, 12);
+      ctx.strokeStyle = alertRatio > 0.2 ? "#f87171" : "#fbbf24";
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(-7, -6, 15, 12);
+      ctx.fillStyle = alertRatio > 0.2 ? "#ef4444" : "#fde047";
+      ctx.beginPath();
+      ctx.arc(6, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (alertRatio > 0.05) {
+        ctx.save();
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(c.x - 16, c.y - 18, 32, 5);
+        ctx.fillStyle = alertRatio > 0.6 ? "#ef4444" : "#fbbf24";
+        ctx.fillRect(c.x - 16, c.y - 18, 32 * alertRatio, 5);
+        ctx.restore();
+      }
+    }
+  }
+
   function drawWalls(ctx, walls) {
     for (const w of walls) {
       ctx.fillStyle = "#26324a";
@@ -530,6 +620,7 @@
       const nowSec = nowMs / 1000;
       drawFloor(ctx, lvl, state, nowSec);
       drawExit(ctx, lvl.exit, state.exitUnlocked, nowSec);
+      drawCameras(ctx, state.cameras, lvl.walls);
       drawLasers(ctx, state.lasers, nowSec);
       drawGates(ctx, state.gates, nowSec);
       drawWalls(ctx, lvl.walls);
