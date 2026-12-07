@@ -129,6 +129,19 @@ body {
   color: #fbbf24;
 }
 
+.stat-dash.ready {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(12, 74, 110, 0.35);
+}
+
+.stat-dash.ready .stat-value {
+  color: #38bdf8;
+}
+
+.stat-dash.cooling .stat-value {
+  color: var(--text-muted);
+}
+
 .hud-actions {
   display: flex;
   align-items: center;

@@ -325,7 +325,15 @@
     ctx.ellipse(0, 10, 12, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#38bdf8";
+    if (p.dashTimer > 0) {
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, playerRadius + 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = p.dashTimer > 0 ? "#7dd3fc" : "#38bdf8";
     ctx.beginPath();
     ctx.arc(0, bob * 0.4, playerRadius, 0, Math.PI * 2);
     ctx.fill();

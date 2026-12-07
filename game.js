@@ -5,6 +5,9 @@
   const LEVELS = window.MUSEUM_LEVELS;
   const PLAYER_RADIUS = 14;
   const PLAYER_SPEED = 235;
+  const DASH_SPEED = 510;
+  const DASH_DURATION = 0.18;
+  const DASH_COOLDOWN = 1.8;
   const ARTIFACT_RADIUS = 17;
 
   // DOM References
@@ -18,6 +21,8 @@
   const hudTimerPill = document.getElementById("hud-timer-pill");
   const hudExit = document.getElementById("hud-exit");
   const hudExitPill = document.getElementById("hud-exit-pill");
+  const hudDash = document.getElementById("hud-dash");
+  const hudDashPill = document.getElementById("hud-dash-pill");
   const statusMessage = document.getElementById("status-message");
 
   const btnMute = document.getElementById("btn-mute");
@@ -64,7 +69,11 @@
       vy: 0,
       facingX: 1,
       facingY: 0,
-      walkCycle: 0
+      walkCycle: 0,
+      dashTimer: 0,
+      dashCooldown: 0,
+      dashDirX: 1,
+      dashDirY: 0
     },
     artifacts: [],
     blockers: [],
@@ -104,6 +113,10 @@
     state.player.facingX = 1;
     state.player.facingY = 0;
     state.player.walkCycle = 0;
+    state.player.dashTimer = 0;
+    state.player.dashCooldown = 0;
+    state.player.dashDirX = 1;
+    state.player.dashDirY = 0;
 
     state.artifacts = lvl.artifacts.map((a, idx) => ({
       ...a,
@@ -185,6 +198,20 @@
       hudExit.textContent = "LOCKED";
       hudExitPill.classList.remove("unlocked");
       hudExitPill.classList.add("locked");
+    }
+
+    if (state.player.dashTimer > 0) {
+      hudDash.textContent = "ACTIVE";
+      hudDashPill.classList.add("ready");
+      hudDashPill.classList.remove("cooling");
+    } else if (state.player.dashCooldown <= 0) {
+      hudDash.textContent = "READY";
+      hudDashPill.classList.add("ready");
+      hudDashPill.classList.remove("cooling");
+    } else {
+      hudDash.textContent = `${state.player.dashCooldown.toFixed(1)}s`;
+      hudDashPill.classList.remove("ready");
+      hudDashPill.classList.add("cooling");
     }
   }
 
@@ -352,7 +379,11 @@
       }
     }
 
-    // Player movement input
+    // Player movement input & dash cooldown
+    if (state.player.dashCooldown > 0) {
+      state.player.dashCooldown = Math.max(0, state.player.dashCooldown - dt);
+    }
+
     let ix = 0;
     let iy = 0;
     if (state.keys.has("ArrowLeft") || state.keys.has("KeyA")) ix -= 1;
@@ -369,8 +400,17 @@
       state.player.walkCycle += dt * 12;
     }
 
-    state.player.x += ix * PLAYER_SPEED * dt;
-    state.player.y += iy * PLAYER_SPEED * dt;
+    if (state.player.dashTimer > 0) {
+      state.player.dashTimer = Math.max(0, state.player.dashTimer - dt);
+      state.player.x += state.player.dashDirX * DASH_SPEED * dt;
+      state.player.y += state.player.dashDirY * DASH_SPEED * dt;
+      if (Math.random() < 0.75) {
+        spawnParticles(state.player.x, state.player.y, "#7dd3fc", 2);
+      }
+    } else {
+      state.player.x += ix * PLAYER_SPEED * dt;
+      state.player.y += iy * PLAYER_SPEED * dt;
+    }
 
     // Resolve sprite-wall collisions (two passes for smooth corners)
     for (let pass = 0; pass < 2; pass++) {
@@ -455,6 +495,34 @@
     renderer.render(ctx, currentLevel(), state, PLAYER_RADIUS, nowMs);
   }
 
+  function triggerDash() {
+    if (state.mode !== "playing") return;
+    if (state.player.dashTimer > 0 || state.player.dashCooldown > 0) return;
+
+    let dx = 0;
+    let dy = 0;
+    if (state.keys.has("ArrowLeft") || state.keys.has("KeyA")) dx -= 1;
+    if (state.keys.has("ArrowRight") || state.keys.has("KeyD")) dx += 1;
+    if (state.keys.has("ArrowUp") || state.keys.has("KeyW")) dy -= 1;
+    if (state.keys.has("ArrowDown") || state.keys.has("KeyS")) dy += 1;
+
+    if (dx === 0 && dy === 0) {
+      dx = state.player.facingX;
+      dy = state.player.facingY;
+    } else {
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+    }
+
+    state.player.dashDirX = dx;
+    state.player.dashDirY = dy;
+    state.player.dashTimer = DASH_DURATION;
+    state.player.dashCooldown = DASH_COOLDOWN;
+    audio.dash();
+    spawnParticles(state.player.x, state.player.y, "#38bdf8", 8);
+  }
+
   // Input Listeners
   window.addEventListener("keydown", (e) => {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
@@ -462,7 +530,9 @@
     }
     state.keys.add(e.code);
 
-    if (e.code === "KeyR" && !e.repeat) {
+    if ((e.code === "Space" || e.code === "ShiftLeft" || e.code === "ShiftRight") && !e.repeat) {
+      triggerDash();
+    } else if (e.code === "KeyR" && !e.repeat) {
       if (state.mode === "playing" || state.mode === "lose") {
         restartCurrentLevel();
       }
