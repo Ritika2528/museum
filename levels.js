@@ -198,6 +198,74 @@
         { x: 332, y: 280, duration: 7.5, group: "gridA", label: "Laser Override" }
       ],
       gems: [{ x: 562, y: 478, value: 550, label: "Sapphire Gem" }]
+    },
+    {
+      id: 4,
+      name: "Surveillance Atrium",
+      subtitle: "Collect keycards, hide behind pillars from CCTV cameras, and unlock the vault!",
+      parTime: 42,
+      timeLimit: 65,
+      playerStart: { x: 76, y: 280 },
+      exit: { x: 888, y: 240, w: 48, h: 80 },
+      walls: [
+        ...perimeterWalls(),
+        { x: 200, y: 24, w: 26, h: 176 },
+        { x: 200, y: 360, w: 26, h: 176 },
+        { x: 370, y: 24, w: 26, h: 96 },
+        { x: 370, y: 120, w: 220, h: 26 },
+        { x: 370, y: 414, w: 220, h: 26 },
+        { x: 467, y: 215, w: 26, h: 130 },
+        { x: 720, y: 24, w: 26, h: 176 },
+        { x: 720, y: 360, w: 26, h: 176 }
+      ],
+      artifacts: [
+        { x: 108, y: 84, type: "vase", name: "Cobalt Vase", value: 350 },
+        { x: 108, y: 476, type: "scroll", name: "Atrium Scroll", value: 350 },
+        { x: 445, y: 74, type: "mask", name: "Solar Mask", value: 450 },
+        { x: 545, y: 280, type: "chalice", name: "Silver Chalice", value: 400 },
+        { x: 845, y: 84, type: "crown", name: "Sapphire Crown", value: 500 },
+        { x: 845, y: 476, type: "idol", name: "Jade Dragon", value: 500 }
+      ],
+      blockers: [
+        {
+          kind: "guard",
+          label: "Atrium Guard",
+          speed: 125,
+          radius: 15,
+          waypoints: [
+            { x: 295, y: 115 },
+            { x: 295, y: 445 }
+          ]
+        },
+        {
+          kind: "drone",
+          label: "East Vault Drone",
+          speed: 135,
+          radius: 14,
+          waypoints: [
+            { x: 815, y: 120 },
+            { x: 815, y: 440 }
+          ]
+        }
+      ],
+      keycards: [
+        { x: 480, y: 486, color: "amber", label: "Amber Keycard" },
+        { x: 525, y: 74, color: "cyan", label: "Cyan Keycard" }
+      ],
+      gates: [
+        { x: 564, y: 24, w: 26, h: 96, color: "amber" },
+        { x: 720, y: 200, w: 26, h: 160, color: "cyan" }
+      ],
+      lasers: [],
+      cameras: [
+        { x: 230, y: 194, baseAngle: 0.42, sweepAngle: 0.58, sweepSpeed: 1.25, phaseOffset: 0, range: 195, fov: 0.5, group: "camGrid" },
+        { x: 716, y: 366, baseAngle: -2.65, sweepAngle: 0.58, sweepSpeed: 1.3, phaseOffset: 1.2, range: 195, fov: 0.5, group: "camGrid" },
+        { x: 930, y: 78, baseAngle: 2.3, sweepAngle: 0.52, sweepSpeed: 1.35, phaseOffset: 0.6, range: 205, fov: 0.48, group: "camGrid" }
+      ],
+      switches: [
+        { x: 300, y: 280, duration: 7.0, group: "camGrid", label: "CCTV Override" }
+      ],
+      gems: [{ x: 396, y: 486, value: 600, label: "Emerald Relic" }]
     }
   ];
 })();
