@@ -80,6 +80,8 @@
       dashDirY: 0
     },
     artifacts: [],
+    keycards: [],
+    gates: [],
     blockers: [],
     particles: [],
     popups: [],
@@ -144,6 +146,18 @@
       id: idx,
       collected: false,
       bobOffset: idx * 1.1
+    }));
+
+    state.keycards = (lvl.keycards || []).map((k, idx) => ({
+      ...k,
+      id: idx,
+      collected: false
+    }));
+
+    state.gates = (lvl.gates || []).map((g, idx) => ({
+      ...g,
+      id: idx,
+      open: false
     }));
 
     state.blockers = lvl.blockers.map((b) => {
@@ -433,12 +447,37 @@
       state.player.y += iy * PLAYER_SPEED * dt;
     }
 
-    // Resolve sprite-wall collisions (two passes for smooth corners)
+    // Resolve sprite-wall and locked-gate collisions (two passes for smooth corners)
     for (let pass = 0; pass < 2; pass++) {
       for (const wall of lvl.walls) {
         const res = resolveCircleRect(state.player.x, state.player.y, PLAYER_RADIUS, wall);
         state.player.x = res.x;
         state.player.y = res.y;
+      }
+      for (const gate of state.gates) {
+        if (gate.open) continue;
+        const res = resolveCircleRect(state.player.x, state.player.y, PLAYER_RADIUS, gate);
+        state.player.x = res.x;
+        state.player.y = res.y;
+      }
+    }
+
+    // Keycard pickup & gate unlocking
+    for (const kc of state.keycards) {
+      if (kc.collected) continue;
+      const dist = Math.hypot(state.player.x - kc.x, state.player.y - kc.y);
+      if (dist <= PLAYER_RADIUS + 16) {
+        kc.collected = true;
+        state.score += 150;
+        audio.keycard();
+        spawnParticles(kc.x, kc.y, "#22d3ee", 16);
+        spawnPopup(kc.x, kc.y - 12, `${kc.label || kc.color.toUpperCase() + " KEY"}`, "#67e8f9");
+        for (const gate of state.gates) {
+          if (gate.color === kc.color && !gate.open) {
+            gate.open = true;
+            spawnParticles(gate.x + gate.w / 2, gate.y + gate.h / 2, "#34d399", 18);
+          }
+        }
       }
     }
 

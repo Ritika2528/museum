@@ -55,6 +55,83 @@
     ctx.restore();
   }
 
+  const KEYCARD_COLORS = {
+    cyan: { fill: "#22d3ee", stroke: "#cffafe", bg: "rgba(34, 211, 238, 0.22)" },
+    amber: { fill: "#fbbf24", stroke: "#fef3c7", bg: "rgba(251, 191, 36, 0.22)" },
+    magenta: { fill: "#e879f9", stroke: "#fae8ff", bg: "rgba(232, 121, 249, 0.22)" }
+  };
+
+  function drawGates(ctx, gates, nowSec) {
+    for (const g of gates) {
+      if (g.open) continue;
+      const palette = KEYCARD_COLORS[g.color] || KEYCARD_COLORS.cyan;
+      const pulse = 0.7 + Math.sin(nowSec * 5) * 0.25;
+
+      ctx.save();
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(g.x, g.y, g.w, g.h);
+      ctx.strokeStyle = palette.fill;
+      ctx.globalAlpha = pulse;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(g.x + 1, g.y + 1, g.w - 2, g.h - 2);
+
+      // Energy bars across the gate
+      const horizontal = g.w > g.h;
+      ctx.beginPath();
+      if (horizontal) {
+        for (let bx = g.x + 10; bx < g.x + g.w - 4; bx += 12) {
+          ctx.moveTo(bx, g.y + 3);
+          ctx.lineTo(bx, g.y + g.h - 3);
+        }
+      } else {
+        for (let by = g.y + 10; by < g.y + g.h - 4; by += 12) {
+          ctx.moveTo(g.x + 3, by);
+          ctx.lineTo(g.x + g.w - 3, by);
+        }
+      }
+      ctx.stroke();
+
+      // Keyhole badge
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(g.x + g.w / 2, g.y + g.h / 2, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = palette.fill;
+      ctx.beginPath();
+      ctx.arc(g.x + g.w / 2, g.y + g.h / 2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawKeycards(ctx, keycards, nowSec) {
+    for (const k of keycards) {
+      if (k.collected) continue;
+      const palette = KEYCARD_COLORS[k.color] || KEYCARD_COLORS.cyan;
+      const bob = Math.sin(nowSec * 4 + k.x * 0.05) * 2.5;
+
+      ctx.save();
+      ctx.translate(k.x, k.y + bob);
+      ctx.fillStyle = palette.bg;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = palette.fill;
+      ctx.strokeStyle = palette.stroke;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-10, -7, 20, 14);
+      ctx.strokeRect(-10, -7, 20, 14);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-7, -3, 14, 3);
+      ctx.fillStyle = palette.stroke;
+      ctx.fillRect(-7, 2, 5, 2.5);
+      ctx.restore();
+    }
+  }
+
   function drawWalls(ctx, walls) {
     for (const w of walls) {
       ctx.fillStyle = "#26324a";
@@ -406,7 +483,10 @@
       const nowSec = nowMs / 1000;
       drawFloor(ctx, lvl, state, nowSec);
       drawExit(ctx, lvl.exit, state.exitUnlocked, nowSec);
+      drawGates(ctx, state.gates, nowSec);
       drawWalls(ctx, lvl.walls);
+
+      drawKeycards(ctx, state.keycards, nowSec);
 
       for (const art of state.artifacts) {
         if (!art.collected) {
