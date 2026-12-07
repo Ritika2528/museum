@@ -37,6 +37,9 @@
   const btnPlayAgain = document.getElementById("btn-play-again");
   const btnRetryLevel = document.getElementById("btn-retry-level");
   const btnRestartFull = document.getElementById("btn-restart-full");
+  const btnTogglePad = document.getElementById("btn-toggle-pad");
+  const touchControls = document.getElementById("touch-controls");
+  const btnTouchDash = document.getElementById("btn-touch-dash");
 
   const overlayStart = document.getElementById("overlay-start");
   const overlayLevels = document.getElementById("overlay-levels");
@@ -997,6 +1000,34 @@
     e.currentTarget.blur();
     startGame();
   });
+
+  // On-screen Touch / Mouse Pad controls
+  btnTogglePad.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    const isHidden = touchControls.classList.toggle("hidden");
+    btnTogglePad.textContent = isHidden ? "On-Screen Pad: OFF" : "On-Screen Pad: ON";
+  });
+
+  btnTouchDash.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    triggerDash();
+  });
+
+  for (const btn of touchControls.querySelectorAll(".dpad-btn")) {
+    const keyCode = btn.dataset.key;
+    const press = (e) => {
+      e.preventDefault();
+      state.keys.add(keyCode);
+    };
+    const release = (e) => {
+      e.preventDefault();
+      state.keys.delete(keyCode);
+    };
+    btn.addEventListener("pointerdown", press);
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointerleave", release);
+    btn.addEventListener("pointercancel", release);
+  }
 
   // Main Animation Loop
   let lastTime = performance.now();

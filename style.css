@@ -454,6 +454,92 @@ kbd {
   font-weight: 500;
 }
 
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-mini {
+  background: var(--bg-pill);
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.btn-mini:hover {
+  color: var(--text-main);
+  border-color: var(--gold);
+}
+
+.touch-controls {
+  position: absolute;
+  inset: auto 14px 14px 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.touch-controls.hidden {
+  display: none;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 38px);
+  grid-template-rows: repeat(3, 38px);
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.dpad-btn,
+.dash-pad-btn {
+  background: rgba(19, 25, 38, 0.78);
+  color: var(--gold-bright);
+  border: 1px solid rgba(232, 193, 90, 0.45);
+  border-radius: 10px;
+  font-weight: 800;
+  touch-action: none;
+}
+
+.dpad-btn.up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dpad-btn.left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.dpad-btn.right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.dpad-btn.down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.dash-pad-btn {
+  pointer-events: auto;
+  padding: 12px 18px;
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+  }
+}
+
 @media (max-width: 820px) {
   .hud-bar {
     flex-wrap: wrap;

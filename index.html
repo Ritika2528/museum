@@ -53,6 +53,17 @@
       <div class="canvas-frame">
         <canvas id="game-canvas" width="960" height="560" aria-label="Museum Escape Game Canvas"></canvas>
 
+        <!-- Optional On-Screen Touch / Mouse Controls -->
+        <div class="touch-controls hidden" id="touch-controls" aria-label="On-screen controls">
+          <div class="dpad">
+            <button type="button" class="dpad-btn up" data-key="ArrowUp" aria-label="Move Up">▲</button>
+            <button type="button" class="dpad-btn left" data-key="ArrowLeft" aria-label="Move Left">◀</button>
+            <button type="button" class="dpad-btn right" data-key="ArrowRight" aria-label="Move Right">▶</button>
+            <button type="button" class="dpad-btn down" data-key="ArrowDown" aria-label="Move Down">▼</button>
+          </div>
+          <button type="button" class="dash-pad-btn" id="btn-touch-dash">DASH</button>
+        </div>
+
         <!-- Start / Title Overlay -->
         <section class="overlay" id="overlay-start" aria-live="polite">
           <div class="overlay-card">
@@ -157,7 +168,10 @@
 
     <footer class="status-footer">
       <span id="status-message">Ready — Recover all stolen artifacts to unlock the exit door.</span>
-      <span class="footer-hint">Controls: WASD / Arrow Keys to move · R to restart</span>
+      <div class="footer-right">
+        <button type="button" id="btn-toggle-pad" class="btn-mini" title="Toggle On-Screen Controls">On-Screen Pad: OFF</button>
+        <span class="footer-hint">WASD / Arrows · Space Dash · P Pause · R Restart</span>
+      </div>
     </footer>
   </div>
 
