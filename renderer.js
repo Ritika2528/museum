@@ -683,6 +683,53 @@
     }
   }
 
+  function drawObjectivePointer(ctx, lvl, state, nowSec) {
+    if (state.mode !== "playing") return;
+    const p = state.player;
+    let targetX = null;
+    let targetY = null;
+    let color = "#34d399";
+
+    if (state.exitUnlocked) {
+      targetX = lvl.exit.x + lvl.exit.w / 2;
+      targetY = lvl.exit.y + lvl.exit.h / 2;
+      color = "#34d399";
+    } else {
+      const remaining = state.artifacts.filter((a) => !a.collected);
+      if (remaining.length > 0 && remaining.length <= 2) {
+        let bestDist = Infinity;
+        for (const a of remaining) {
+          const d = Math.hypot(a.x - p.x, a.y - p.y);
+          if (d < bestDist) {
+            bestDist = d;
+            targetX = a.x;
+            targetY = a.y;
+          }
+        }
+        color = "#ffd978";
+      }
+    }
+
+    if (targetX === null) return;
+    const dist = Math.hypot(targetX - p.x, targetY - p.y);
+    if (dist < 42) return;
+
+    const ang = Math.atan2(targetY - p.y, targetX - p.x);
+    const orbit = 25 + Math.sin(nowSec * 6) * 2;
+    ctx.save();
+    ctx.translate(p.x + Math.cos(ang) * orbit, p.y + Math.sin(ang) * orbit);
+    ctx.rotate(ang);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(7, 0);
+    ctx.lineTo(-4, -4.5);
+    ctx.lineTo(-2, 0);
+    ctx.lineTo(-4, 4.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawVignetteAndKeyBadges(ctx, lvl, state, nowSec) {
     // Subtle museum spotlight vignette
     const grad = ctx.createRadialGradient(
@@ -780,6 +827,7 @@
       }
 
       drawPlayer(ctx, state.player, playerRadius);
+      drawObjectivePointer(ctx, lvl, state, nowSec);
       drawParticlesAndPopups(ctx, state);
       drawVignetteAndKeyBadges(ctx, lvl, state, nowSec);
       drawBanner(ctx, state);
